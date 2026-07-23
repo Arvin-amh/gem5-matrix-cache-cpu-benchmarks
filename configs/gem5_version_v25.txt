@@ -1,0 +1,4 @@
+gem5 version: 25.1.0.1
+git commit: 51edbbb9cfd37e92e9901aea2caa4a8f20eda005
+git describe: v25.1.0.1-1-g51edbbb9cf
+configuration: configs/deprecated/example/se.py

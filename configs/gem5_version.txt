@@ -1,0 +1,4 @@
+gem5 version: v24.0.0.0
+git commit: 43769abaf05120fed1e4e0cfbb34619edbc10f3f
+source: https://github.com/gem5/gem5
+configuration entry point: configs/deprecated/example/se.py
