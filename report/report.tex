@@ -1,0 +1,834 @@
+%!TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[top=27mm,bottom=25mm,left=22mm,right=22mm,headheight=24pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xepersian}
+
+\settextfont[
+  Path=fonts/,
+  BoldFont=Vazirmatn-Bold.ttf,
+  Scale=1.0
+]{Vazirmatn-Regular.ttf}
+\setlatintextfont[
+  Path=fonts/,
+  BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf
+]{lmroman10-regular.otf}
+\newfontfamily\codefont[
+  Path=fonts/,
+  BoldFont=lmmono10-regular.otf
+]{lmmono10-regular.otf}
+% اطلاعات صاحب گزارش
+\newcommand{\StudentName}{آروین امیرحسینی}
+\newcommand{\StudentID}{00000000}
+\newcommand{\InstructorName}{دکتر فربه}
+\newcommand{\CourseName}{معماری کامپیوتر پیشرفته}
+\newcommand{\ProjectTitle}{پروژه سوم: شبیه‌سازی معماری کامپیوتر با \lr{gem5}}
+
+\definecolor{navy}{HTML}{153A5B}
+\definecolor{blue}{HTML}{1F6E9C}
+\definecolor{orange}{HTML}{E29837}
+\definecolor{softblue}{HTML}{EEF6FA}
+\definecolor{softorange}{HTML}{FFF5E8}
+\definecolor{softgray}{HTML}{F5F7F9}
+\definecolor{darkgray}{HTML}{3F4850}
+\definecolor{codegreen}{HTML}{2E7D32}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=blue,
+  citecolor=blue,
+  pdfauthor={\StudentName},
+  pdftitle={\ProjectTitle}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{%
+  \raisebox{-7pt}[0pt][0pt]{%
+    \small\bfseries\color{darkgray}%
+    \CourseName\quad{\color{orange}\textbullet}\quad پروژه سوم%
+  }%
+}
+\fancyfoot[C]{\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{orange}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{54pt}
+\addtolength{\topmargin}{-30pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=3pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{justification=centering,singlelinecheck=false}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{B}[1]{>{\bfseries\centering\arraybackslash}p{#1}}
+
+\newtcolorbox{summarybox}[1][]{
+  enhanced,
+  breakable,
+  colback=softblue,
+  colframe=blue,
+  boxrule=0.8pt,
+  arc=3mm,
+  borderline west={3pt}{0pt}{orange},
+  title=#1,
+  fonttitle=\bfseries,
+  coltitle=white
+}
+\newtcolorbox{analysisbox}[1][]{
+  enhanced,
+  breakable,
+  colback=softorange,
+  colframe=orange,
+  boxrule=0.7pt,
+  arc=2mm,
+  title=#1,
+  fonttitle=\bfseries,
+  coltitle=navy
+}
+\newtcolorbox{configbox}[1][]{
+  enhanced,
+  breakable,
+  colback=softgray,
+  colframe=darkgray!45,
+  boxrule=0.6pt,
+  arc=2mm,
+  title=#1,
+  fonttitle=\bfseries,
+  coltitle=navy
+}
+
+\lstdefinestyle{cstyle}{
+  language=C,
+  basicstyle=\codefont\footnotesize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{codegreen},
+  stringstyle=\color{orange!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{darkgray},
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{darkgray!30},
+  backgroundcolor=\color{softgray},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b
+}
+\lstdefinestyle{bashstyle}{
+  language=bash,
+  basicstyle=\codefont\footnotesize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{codegreen},
+  frame=single,
+  rulecolor=\color{darkgray!30},
+  backgroundcolor=\color{softgray},
+  breaklines=true,
+  showstringspaces=false
+}
+
+\newcommand{\metric}[1]{\lr{\texttt{#1}}}
+\newcommand{\percent}[1]{\lr{#1\%}}
+\newcommand{\metricvalue}[1]{\lr{#1}}
+\newcommand{\NA}{\lr{N/A}}
+
+\input{results_values.tex}
+
+\begin{document}
+
+% صفحه عنوان
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-6.2cm]current page.north east);
+  \fill[orange] ([yshift=-6.2cm]current page.north west) rectangle
+    ([yshift=-6.35cm]current page.north east);
+  \fill[softblue] ([yshift=2.0cm]current page.south west) rectangle
+    (current page.south east);
+  \draw[orange,line width=3pt]
+    ([xshift=1.1cm,yshift=1.1cm]current page.south west) --
+    ([xshift=1.1cm,yshift=-1.1cm]current page.north west);
+\end{tikzpicture}
+
+\vspace*{-0.35cm}
+\begin{center}
+  \begin{minipage}{0.18\textwidth}
+    \raisebox{0.45cm}[0pt][0pt]{\includegraphics[width=\linewidth]{assets/aut.png}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.58\textwidth}
+    \centering
+    {\Large\bfseries\textcolor{white}{دانشگاه صنعتی امیرکبیر}}\\[4pt]
+    {\large\textcolor{white}{دانشکده مهندسی کامپیوتر}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.16\textwidth}
+    \raisebox{0.45cm}[0pt][0pt]{\includegraphics[width=\linewidth]{assets/ce.png}}
+  \end{minipage}
+
+  \vspace{2.2cm}
+  {\color{navy}\Large\bfseries \CourseName}\\[10pt]
+  {\color{orange}\rule{0.66\textwidth}{1.6pt}}\\[14pt]
+  {\Huge\bfseries\color{navy} پروژه سوم}\\[8pt]
+  {\LARGE\bfseries\color{darkgray} شبیه‌سازی معماری کامپیوتر با \lr{gem5}}
+
+  \vspace{1.5cm}
+  \begin{tcolorbox}[
+    width=0.72\textwidth,
+    colback=softblue,
+    colframe=blue,
+    arc=3mm,
+    boxrule=0.8pt
+  ]
+    \centering
+    \begin{tabular}{>{\bfseries}c c}
+      نام و نام خانوادگی: & \StudentName\\[4pt]
+      شماره دانشگاهی: & \StudentID\\[4pt]
+      استاد درس: & \InstructorName\\[4pt]
+      نیم‌سال: & بهار ۱۴۰۵
+    \end{tabular}
+  \end{tcolorbox}
+
+  \vfill
+  {\large\color{darkgray}گزارش جامع پیاده‌سازی، شبیه‌سازی و تحلیل کمی}\\[4pt]
+  {\small\color{darkgray}\lr{gem5 -- X86 -- Syscall Emulation}}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{alph}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\pagenumbering{arabic}
+
+\section{چکیده}
+
+\begin{summarybox}[خلاصه نتیجه]
+در این پروژه، دو پیاده‌سازی ضرب ماتریس \(100\times100\)، شامل نسخه ساده و
+نسخه بلوکی با اندازه بلوک ۱۶، را در شبیه‌ساز \lr{gem5} ارزیابی کردم.
+آزمایش‌ها را ابتدا بدون سلسله‌مراتب cache و سپس با cache دو سطحی انجام
+دادم. علاوه بر آن، برنامه معکوس‌سازی بازگشتی یک لیست پیوندی ۱۰هزار عضوی
+را روی \lr{AtomicSimpleCPU} و \lr{DerivO3CPU} اجرا کردم و نسخه تکراری آن
+را به عنوان بهینه‌سازی \lr{IPC} بررسی کردم. تمام برنامه‌ها را به صورت
+استاتیک برای \lr{x86-64} کامپایل کردم، صحت دو پیاده‌سازی ماتریس را با
+checksum کنترل کردم و فایل \lr{sample.c} سؤال اول را به عنوان baseline
+بدون تغییر نگه داشتم.
+\end{summarybox}
+
+با بررسی نتایج به این جمع‌بندی رسیدم که تفاوت کارایی را نمی‌توان تنها با
+یک معیار توضیح داد.
+تعداد دستورات ناشی از کنترل حلقه‌ها، الگوی دسترسی به حافظه، نرخ miss،
+latency مشاهده‌شده و توانایی مدل CPU در هم‌پوشانی اجرای دستورات همگی در
+نتیجه نهایی نقش دارند. بنابراین در هر جدول، علاوه بر مقدار خام، علت
+معماری تفاوت‌ها را نیز تحلیل کرده‌ام.
+
+\section{محیط آزمایش و روش تکرارپذیری}
+
+\subsection{نسخه‌ها و ابزارها}
+
+\begin{table}[H]
+\centering
+\caption{محیط نرم‌افزاری آزمایش}
+\begin{tabularx}{0.92\textwidth}{B{0.25\textwidth} Y}
+\toprule
+مولفه & مقدار\\
+\midrule
+شبیه‌ساز ماتریس & \lr{gem5 v24.0.0.0} در ایمیج رسمی نسخه \lr{v24-0}\\
+شبیه‌ساز سؤال CPU & \lr{gem5 v25.1.0.1} بومی macOS؛ اجرای نهایی با فایل نمونه اصلی\\
+ISA هدف & \lr{x86-64}\\
+کامپایلر برنامه‌ها & ماتریس: \lr{GCC 13.2.0}؛ سؤال CPU: \lr{Zig cc / Clang 21.1.8}\\
+گزینه‌ها & \lr{-O2 -std=c11 -Wall -Wextra -Wpedantic -static}\\
+حالت اجرا & \lr{SE (Syscall Emulation)}\\
+seed تصادفی & ۴۲\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+برای شفافیت تکرارپذیری، آزمایش‌های ماتریس را ابتدا با نسخه ۲۴ اجرا کردم و
+پس از دریافت فایل نمونه اصلی، چهار اجرای سؤال CPU را با نصب بومی نسخه
+۲۵٫۱ روی همان رایانه تکرار کردم. هیچ عددی را بین دو نسخه به صورت مستقیم
+مقایسه نکرده‌ام؛ تمام مقایسه‌های هر سؤال را درون یک نسخه و پیکربندی ثابت
+انجام داده‌ام.
+
+لینک استاتیک باعث می‌شود وابستگی به loader و کتابخانه‌های پویا در محیط
+\lr{SE} حذف شود. seed ثابت نیز تضمین می‌کند دو الگوریتم ماتریس دقیقاً روی
+ورودی یکسان اجرا شوند. checksum نسخه ساده و بلوکی هر دو برابر
+\metricvalue{20159446} است. در سؤال اول، فایل آپلودشده \lr{sample.c}
+عیناً مبنای نسخه بازگشتی قرار دادم و در نسخه بهینه فقط تابع reverse را از
+recursion به iteration تبدیل کردم؛ ساخت لیست ۱۰هزارگرهی در هر دو یکسان
+است.
+
+در هر دو نسخه gem5، نام کلاس‌های ISA-specific زیر در خط فرمان استفاده شده است:
+\begin{itemize}
+  \item \lr{X86TimingSimpleCPU}: مدل \lr{TimingSimpleCPU}
+  \item \lr{X86AtomicSimpleCPU}: مدل \lr{AtomicSimpleCPU}
+  \item \lr{X86O3CPU}: مدل \lr{DerivO3CPU}
+\end{itemize}
+این‌ها همان سه مدل خواسته‌شده در صورت پروژه برای ISA نوع X86 هستند.
+فایل‌های پیکربندی دقیق دو محیط اجرا را با نام‌های \lr{se\_v24.py} و
+\lr{se\_v25.py} در پوشه \lr{configs} قرار داده‌ام؛ علاوه بر آن، هر هشت
+پوشه نتیجه شامل نسخه ثبت‌شده \metric{config.ini} و \metric{config.json}
+همان اجرای واقعی است.
+
+\subsection{تعریف معیارها}
+
+\begin{itemize}
+  \item \metric{IPC}: تعداد دستور commit شده به ازای هر cycle. مقدار بزرگ‌تر
+  عموماً نشانه استفاده بهتر از ظرفیت اجرای CPU است، اما به تنهایی latency
+  حافظه یا تعداد کل دستورها را نشان نمی‌دهد.
+  \item \metric{sim\_ticks}: تعداد tick شبیه‌سازی‌شده تا پایان workload.
+  چون فرکانس tick در همه اجراها ثابت است، این معیار برای مقایسه زمان
+  شبیه‌سازی‌شده مناسب است.
+  \item نرخ hit و miss: نسبت درخواست‌هایی که در همان سطح cache پاسخ گرفته
+  یا به سطح پایین‌تر ارسال شده‌اند. نرخ miss کوچک‌تر معمولاً باعث کاهش
+  توقف pipeline می‌شود.
+  \item \metric{sim\_seconds}: زمان شبیه‌سازی‌شده workload؛ این مقدار با
+  زمان واقعی اجرای خود شبیه‌ساز روی میزبان متفاوت است.
+\end{itemize}
+
+\section{گام صفر: پیاده‌سازی ضرب ماتریس}
+
+\subsection{نسخه ساده}
+
+در نسخه ساده، ترتیب حلقه‌ها \(i,j,k\) است. آرایه‌ها به صورت row-major
+ذخیره شده‌اند؛ بنابراین عناصر \(A[i][k]\) پیوسته خوانده می‌شوند، ولی
+\(B[k][j]\) با stride برابر \(100\times4=400\) بایت پیمایش می‌شود. هر
+دسترسی به \(B\) می‌تواند cache line متفاوتی را لمس کند و استفاده مکانی
+از ۶۴ بایت cache line را کاهش دهد.
+
+\begin{latin}
+\begin{lstlisting}[style=cstyle,caption={Core loop of the naive implementation}]
+for (int i = 0; i < N; ++i)
+    for (int j = 0; j < N; ++j) {
+        int64_t sum = 0;
+        for (int k = 0; k < N; ++k)
+            sum += (int64_t)A[i * N + k] * B[k * N + j];
+        C[i * N + j] = sum;
+    }
+\end{lstlisting}
+\end{latin}
+
+\subsection{نسخه بلوکی}
+
+نسخه بلوکی فضای تکرار را به زیرماتریس‌های \(16\times16\) تقسیم می‌کند.
+در هر بازه \(K\)، بخش کوچکی از \(A\)، \(B\) و \(C\) بارها استفاده می‌شود.
+اندازه تقریبی سه tile، با در نظر گرفتن \(A\) و \(B\) چهار بایتی و \(C\)
+هشت بایتی، برابر
+\[
+16^2(4+4+8)=4096\ \text{bytes}
+\]
+است؛ در نتیجه working set فعال به راحتی در L1D با ظرفیت ۳۲ کیلوبایت
+قرار می‌گیرد. مرتبه زمانی هر دو الگوریتم \(O(N^3)\) است، اما بلوک‌بندی
+تعداد انتقال‌های حافظه و فاصله زمانی reuse را تغییر می‌دهد.
+
+\begin{latin}
+\begin{lstlisting}[style=cstyle,caption={Loop structure of the tiled implementation}]
+for (int I = 0; I < N; I += tile)
+  for (int J = 0; J < N; J += tile)
+    for (int K = 0; K < N; K += tile)
+      for (int i = I; i < min(I + tile, N); ++i)
+        for (int j = J; j < min(J + tile, N); ++j) {
+          int64_t partial = 0;
+          for (int k = K; k < min(K + tile, N); ++k)
+            partial += (int64_t)A[i*N+k] * B[k*N+j];
+          C[i*N+j] += partial;
+        }
+\end{lstlisting}
+\end{latin}
+
+\section{گام اول: اجرای مبنا بدون cache}
+
+\begin{configbox}[پیکربندی مبنا]
+\begin{itemize}
+  \item CPU: \lr{TimingSimpleCPU} با فرکانس \lr{2GHz}
+  \item clock سیستم: \lr{1GHz}
+  \item حافظه: \lr{SimpleMemory} با ظرفیت \lr{512MiB}
+  \item سلسله‌مراتب cache: غیرفعال
+  \item حالت حافظه: \lr{timing}
+\end{itemize}
+\end{configbox}
+
+\begin{table}[H]
+\centering
+\caption{نتایج ضرب ماتریس بدون cache}
+\begin{tabular}{ccc}
+\toprule
+الگوریتم & \metric{IPC} & \metric{sim\_ticks}\\
+\midrule
+ساده & \metricvalue{\NaiveNoCacheIPC} & \metricvalue{\NaiveNoCacheTicks}\\
+بلوکی & \metricvalue{\TiledNoCacheIPC} & \metricvalue{\TiledNoCacheTicks}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{analysisbox}[تحلیل نتیجه مبنا]
+در نبود cache، locality بهتر نسخه بلوکی نمی‌تواند از hit در L1 یا L2
+سود ببرد؛ تمام دسترسی‌ها از مسیر حافظه timing عبور می‌کنند. از طرف دیگر،
+نسخه بلوکی پنج حلقه بیرونی، محاسبه کران tile و به‌روزرسانی چندباره \(C\)
+را اضافه می‌کند. نسبت به نسخه ساده، \lr{IPC} آن
+\percent{\NoCacheTiledIPCDelta} و \metric{sim\_ticks} آن
+\percent{\NoCacheTiledTicksDelta} تغییر کرده است. در این وضعیت، تغییر
+تعداد دستورها و overhead کنترل حلقه‌ها عامل اصلی است و مزیت locality
+هنوز به شکل hit در cache تبدیل نمی‌شود. به‌طور مشخص، علامت منفی تغییر
+\lr{IPC} و افزایش ۱۰٫۹۶ درصدی tick نشان می‌دهد که در این پیکربندی
+بلو‌ک‌بندی بدون وجود cache تنها سربار کنترلی ایجاد کرده است.
+\end{analysisbox}
+
+\section{گام دوم: ارزیابی سلسله‌مراتب cache}
+
+\subsection{پیکربندی}
+
+\begin{table}[H]
+\centering
+\caption{پارامترهای سلسله‌مراتب cache}
+\begin{tabular}{cccc}
+\toprule
+سطح & ظرفیت & associativity & line size\\
+\midrule
+\lr{L1I} & \lr{32KiB} & \lr{4-way} & \lr{64B}\\
+\lr{L1D} & \lr{32KiB} & \lr{4-way} & \lr{64B}\\
+\lr{L2 unified} & \lr{256KiB} & \lr{8-way} & \lr{64B}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ظرفیت کل داده‌های سه ماتریس حدود ۱۶۰ کیلوبایت است؛ بنابراین پس از warm-up،
+بخش بزرگی از working set می‌تواند در L2 جا بگیرد، در حالی که کل آن در
+L1D جا نمی‌شود. این انتخاب عمداً تفاوت locality دو الگوریتم را آشکار
+می‌کند.
+
+\subsection{نتایج}
+
+\begin{table}[H]
+\centering
+\caption{نتایج ضرب ماتریس با cache دو سطحی}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{ccccccccc}
+\toprule
+الگوریتم & \metric{IPC} & \metric{sim\_ticks} &
+\multicolumn{2}{c}{\lr{L1I}} &
+\multicolumn{2}{c}{\lr{L1D}} &
+\multicolumn{2}{c}{\lr{L2}}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+& & & hit & miss & hit & miss & hit & miss\\
+\midrule
+ساده &
+\metricvalue{\NaiveCacheIPC} & \metricvalue{\NaiveCacheTicks} &
+\percent{\NaiveCacheLoneIHit} & \percent{\NaiveCacheLoneIMiss} &
+\percent{\NaiveCacheLoneDHit} & \percent{\NaiveCacheLoneDMiss} &
+\percent{\NaiveCacheLtwoHit} & \percent{\NaiveCacheLtwoMiss}\\
+بلوکی &
+\metricvalue{\TiledCacheIPC} & \metricvalue{\TiledCacheTicks} &
+\percent{\TiledCacheLoneIHit} & \percent{\TiledCacheLoneIMiss} &
+\percent{\TiledCacheLoneDHit} & \percent{\TiledCacheLoneDMiss} &
+\percent{\TiledCacheLtwoHit} & \percent{\TiledCacheLtwoMiss}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{analysisbox}[علت تفاوت نسخه ساده و بلوکی]
+در نسخه ساده، خواندن \(A[i][k]\) ترتیبی است، اما ستون \(j\) از \(B\) با
+stride ۴۰۰ بایت پیمایش می‌شود. در نتیجه بخش کمی از هر cache line مربوط
+به \(B\) مصرف می‌شود و فاصله reuse می‌تواند به eviction منجر شود. در
+نسخه بلوکی، محدوده کوچک‌تری از سطرها و ستون‌ها پیش از حرکت به tile بعدی
+چند بار استفاده می‌شود. این کار temporal locality را افزایش می‌دهد و
+درخواست‌های بیشتری را نزدیک CPU پاسخ می‌دهد.
+
+با cache فعال، نسخه بلوکی نسبت به نسخه ساده از نظر \lr{IPC}
+\percent{\CacheTiledIPCDelta} و از نظر \metric{sim\_ticks}
+\percent{\CacheTiledTicksDelta} تغییر نشان می‌دهد. این نتیجه حاصل برآیند
+دو عامل متضاد است: کاهش latency متوسط حافظه بر اثر locality بهتر، و
+افزایش دستورهای کنترلی و به‌روزرسانی‌های جزئی \(C\). نرخ hit در L1D از
+۹۷٫۵۲ درصد به ۹۹٫۵۸ درصد رسیده، اما tick هنوز ۶٫۲۸ درصد بیشتر است؛ پس
+در این اندازه کوچک، بهبود locality هزینه حلقه‌های اضافه را کاملاً جبران
+نکرده است. نرخ hit پایین‌تر L2 در نسخه بلوکی نیز به معنای رفتار کلی
+بدتر نیست، زیرا فقط درخواست‌های باقیمانده پس از L1 به L2 می‌رسند و
+جمعیت مرجع دو نرخ متفاوت است.
+\end{analysisbox}
+
+\section{گام سوم: مقایسه مستقیم دو پیکربندی}
+
+\begin{table}[H]
+\centering
+\caption{اثر افزودن cache بر هر الگوریتم}
+\begin{tabular}{ccc}
+\toprule
+الگوریتم & تغییر \metric{IPC} & تغییر \metric{sim\_ticks}\\
+\midrule
+ساده & \percent{\NaiveCacheIPCDelta} & \percent{\NaiveCacheTicksDelta}\\
+بلوکی & \percent{\TiledCacheIPCDelta} & \percent{\TiledCacheTicksDelta}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+اعداد جدول نسبت به همان الگوریتم در حالت بدون cache محاسبه شده‌اند. اضافه
+شدن cache زمان hit کوتاهی فراهم می‌کند، اما cache controller، fill،
+writeback و miss handling نیز رفتار timing جدیدی وارد می‌کنند. بنابراین
+علامت و اندازه تغییر تنها با گفتن «cache سریع‌تر است» توضیح داده نمی‌شود؛
+باید نرخ hit و تعداد دستورهای هر workload نیز هم‌زمان دیده شود. در
+اندازه‌گیری حاضر، tick نسخه ساده ۹۷٫۳۴ درصد و نسخه بلوکی ۹۷٫۴۵ درصد
+کاهش یافته است؛ این اختلاف بزرگ شاهد مستقیم نقش hierarchy حافظه در
+workload ماتریسی است.
+
+\begin{summarybox}[جمع‌بندی معماری ضرب ماتریس]
+\begin{enumerate}
+  \item در نسخه ساده، جریان دستور کوتاه‌تر است ولی دسترسی ستونی به \(B\)
+  spatial locality ضعیفی دارد.
+  \item در نسخه بلوکی، working set کوچک می‌شود و reuse سریع‌تر رخ می‌دهد،
+  اما حلقه‌ها و branchهای بیشتری اجرا می‌شوند.
+  \item بدون cache، مزیت locality تا حد زیادی بی‌اثر است؛ با cache،
+  نرخ hit مستقیماً latency مشاهده‌شده توسط CPU را تغییر می‌دهد.
+  \item \lr{IPC} باید در کنار \metric{sim\_ticks} و نرخ‌های cache تفسیر
+  شود؛ افزایش IPC الزاماً به معنای اجرای دستور کمتر نیست.
+\end{enumerate}
+\end{summarybox}
+
+\section{سؤال اول: مقایسه مدل‌های CPU}
+
+\subsection{نسخه اصلی بازگشتی}
+
+فایل \lr{sample.c} ارائه‌شده یک لیست پیوندی ۱۰هزار عضوی می‌سازد و آن را با recursion معکوس
+می‌کند. هر فراخوانی یک frame روی stack ایجاد می‌کند، شامل call/return
+است و تا رسیدن به انتهای لیست، زنجیره‌ای از loadهای وابسته به
+\lr{next} شکل می‌دهد. سپس در مسیر بازگشت، دو store برای هر node انجام
+می‌شود.
+
+مدل \lr{X86O3CPU} در gem5 بدون cache قابل اجرا نیست. بنابراین برای
+کنترل متغیرهای آزمایش، هر دو مدل Atomic و O3 با دقیقاً همان سلسله‌مراتب
+L1/L2 جدول قبل اجرا شده‌اند؛ تنها مدل CPU و memory mode متناظر آن تغییر
+کرده است.
+
+\begin{table}[H]
+\centering
+\caption{نتایج نسخه بازگشتی روی دو مدل CPU}
+\begin{tabular}{ccc}
+\toprule
+مدل CPU & \metric{IPC} & \metric{sim\_seconds}\\
+\midrule
+\lr{AtomicSimpleCPU} & \metricvalue{\RecursiveAtomicIPC} &
+\metricvalue{\RecursiveAtomicSeconds}\\
+\lr{DerivO3CPU} & \metricvalue{\RecursiveOThreeIPC} &
+\metricvalue{\RecursiveOThreeSeconds}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{analysisbox}[تفسیر تفاوت مدل‌ها]
+\lr{AtomicSimpleCPU} دسترسی حافظه را به شکل atomic و با latency میانگین
+انجام می‌دهد و مدل دقیق pipeline، speculation و contention را ندارد.
+در مقابل، \lr{DerivO3CPU} یک pipeline خارج از ترتیب با branch prediction،
+ROB، issue queue و مدل timing حافظه است. به همین دلیل، مقدار \lr{IPC}
+دو مدل معنای کاملاً یکسان فیزیکی ندارد: مدل atomic برای سرعت شبیه‌سازی
+ساده‌سازی می‌کند، در حالی که O3 وابستگی pointer chasing، miss و محدودیت
+parallelism را آشکار می‌سازد. هزینه میزبان gem5 نیز با
+\metric{sim\_seconds} اشتباه گرفته نشده است \cite{gem5simplecpu}.
+\end{analysisbox}
+
+\subsection{بهینه‌سازی تابع معکوس‌سازی}
+
+نسخه بهینه recursion را با یک حلقه تکراری و سه اشاره‌گر
+\lr{previous/head/next} جایگزین می‌کند. تعداد load/store ضروری برای تغییر
+پیوندها باقی می‌ماند، اما call/return، frameهای stack و شاخه‌های مسیر
+بازگشت حذف می‌شوند. این تبدیل مصرف stack را نیز از \(O(n)\) به \(O(1)\)
+کاهش می‌دهد.
+
+\begin{latin}
+\begin{lstlisting}[style=cstyle,caption={Optimized iterative list reversal}]
+struct Node *reverse_iterative(struct Node *head)
+{
+    struct Node *previous = NULL;
+    while (head != NULL) {
+        struct Node *next = head->next;
+        head->next = previous;
+        previous = head;
+        head = next;
+    }
+    return previous;
+}
+\end{lstlisting}
+\end{latin}
+
+\begin{table}[H]
+\centering
+\caption{اثر بهینه‌سازی روی هر مدل CPU}
+\resizebox{0.94\textwidth}{!}{
+\begin{tabular}{ccccc}
+\toprule
+مدل & \multicolumn{2}{c}{نسخه تکراری} &
+\multicolumn{2}{c}{تغییر نسبت به بازگشتی}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+& \metric{IPC} & \metric{sim\_seconds} &
+\metric{IPC} & \metric{sim\_seconds}\\
+\midrule
+\lr{AtomicSimpleCPU} &
+\metricvalue{\IterativeAtomicIPC} & \metricvalue{\IterativeAtomicSeconds} &
+\percent{\AtomicOptimizationIPCDelta} &
+\percent{\AtomicOptimizationSecondsDelta}\\
+\lr{DerivO3CPU} &
+\metricvalue{\IterativeOThreeIPC} & \metricvalue{\IterativeOThreeSeconds} &
+\percent{\OThreeOptimizationIPCDelta} &
+\percent{\OThreeOptimizationSecondsDelta}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{تأثیر بهینه‌سازی بر تعداد دستورهای commitشده}
+\begin{tabular}{ccc}
+\toprule
+نسخه & تعداد دستور & تغییر نسبت به مبنا\\
+\midrule
+بازگشتی & \metricvalue{\RecursiveCommittedInsts} & ---\\
+تکراری & \metricvalue{\IterativeCommittedInsts} & \percent{\OptimizationInstsDelta}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+نسخه O3 از حذف call/return و کاهش فشار روی frontend، stack و branch
+prediction با جزئیات timing واقعی‌تری بهره می‌برد. با این حال، زنجیره
+\lr{head = head->next} همچنان یک وابستگی واقعی ایجاد می‌کند و سقف
+memory-level parallelism را پایین نگه می‌دارد؛ بنابراین این بهینه‌سازی
+نمی‌تواند pointer chasing را کاملاً موازی کند. مدل atomic بیشتر کاهش
+تعداد دستورها را منعکس می‌کند و بسیاری از latencyهای pipeline را
+مدل‌سازی نمی‌کند. حذف recursion تعداد دستورهای commitشده را ۱۱٫۲۸ درصد
+کاهش داده است. در نتیجه، نسخه تکراری روی Atomic، ۱٫۱۶ درصد IPC بیشتر و
+۱۲٫۴۴ درصد زمان شبیه‌سازی کمتر دارد؛ روی O3 نیز IPC به میزان ۱٫۷۳ درصد
+افزایش و زمان شبیه‌سازی ۱۲٫۸۰ درصد کاهش یافته است. نزدیک بودن کاهش زمان
+در دو مدل نشان می‌دهد سود اصلی این ورودی از حذف دستورهای call/return و
+دسترسی‌های stack حاصل شده، نه از ایجاد موازی‌سازی حافظه‌ای جدید.
+بنابراین اگر معیار بهبود را افزایش \lr{IPC} در نظر بگیرم،
+\lr{DerivO3CPU} با رشد ۱٫۷۳ درصدی در برابر ۱٫۱۶ درصد روی مدل Atomic، سود
+بیشتری برده است؛ pipeline خارج از ترتیب آن بهتر می‌تواند کاهش فشار
+frontend، branch و stack را به پیشروی مؤثر دستورها تبدیل کند.
+
+\section{سؤال دوم: حالت‌های شبیه‌سازی حافظه در gem5}
+
+\begin{longtable}{B{0.14\textwidth}P{0.27\textwidth}P{0.25\textwidth}P{0.20\textwidth}}
+\caption{مقایسه سه شیوه دسترسی حافظه در gem5}\\
+\toprule
+حالت & رفتار & کاربرد مناسب & trade-off\\
+\midrule
+\endfirsthead
+\toprule
+حالت & رفتار & کاربرد مناسب & trade-off\\
+\midrule
+\endhead
+\lr{Functional} &
+داده را بدون پیشروی زمان شبیه‌سازی می‌خواند یا می‌نویسد؛ برای بارگذاری،
+debug و بررسی صحت مفید است. &
+راه‌اندازی workload، دسترسی debugger، بررسی عملکردی سریع &
+هیچ نتیجه زمانی یا IPC معتبر تولید نمی‌کند.\\[4pt]
+\lr{Atomic} &
+هر درخواست در یک فراخوانی کامل می‌شود و latency تقریبی/میانگین بازگردانده
+می‌شود؛ تراکنش cycle-by-cycle دنبال نمی‌شود. &
+sweep سریع پارامترها، warm-up و تخمین‌های سطح بالا &
+سریع‌تر است، ولی contention، صف‌ها و overlap دقیق را از دست می‌دهد.\\[4pt]
+\lr{Timing} &
+درخواست و پاسخ به صورت رویدادهای زمان‌دار میان portها جابه‌جا می‌شوند؛
+back-pressure، صف، miss و latency اجزا قابل مشاهده است. &
+مطالعه cache، حافظه و تحلیل کارایی مانند گام دوم &
+دقیق‌تر و بسیار کندتر از atomic است.\\
+\bottomrule
+\end{longtable}
+
+این تفکیک مطابق تعریف رسمی port access در gem5 است: timing شامل queueing
+و resource contention است، atomic زمان تقریبی را بدون صف بازمی‌گرداند و
+functional برای بارگذاری، بازرسی و تغییر وضعیت استفاده می‌شود
+\cite{gem5memory}.
+
+\subsection{پارامترهای config سؤال اول}
+
+\begin{table}[H]
+\centering
+\caption{پارامترهای ثبت‌شده در فایل‌های \lr{config.ini}}
+\begin{tabularx}{0.9\textwidth}{B{0.28\textwidth} Y}
+\toprule
+پارامتر & مقدار\\
+\midrule
+clock domain سیستم & \lr{1GHz}؛ مقدار خام \metric{clock=1000} tick\\
+clock domain CPU & \lr{2GHz}؛ مقدار خام \metric{clock=500} tick\\
+memory mode، اجرای Atomic & \lr{atomic}\\
+memory mode، اجرای O3 & \lr{timing}\\
+memory size & \lr{512MiB}، بازه آدرس \lr{0:536870912}\\
+نوع حافظه & \lr{SimpleMemory}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+تفاوت memory mode یک خطای کنترل آزمایش نیست، بلکه از ماهیت مدل CPU ناشی
+می‌شود: AtomicSimpleCPU با پروتکل atomic و O3 با پروتکل timing کار
+می‌کند. فرکانس و ظرفیت حافظه در هر دو اجرا ثابت نگه داشته شده‌اند.
+
+\section{شواهد اجرای واقعی}
+
+اسکرین‌شات‌های این بخش را مستقیماً از Terminal در macOS ثبت کرده‌ام.
+محتوا را از stdout، لاگ اجرا و فایل‌های واقعی \metric{stats.txt} گرفته‌ام
+و لاگ کامل هر فرمان را نیز در پوشه \lr{logs} قرار داده‌ام.
+
+\IfFileExists{../screenshots/01_compile_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/01_compile_user.png}
+\caption{کامپایل استاتیک چهار workload برای Linux x86-64 روی macOS}
+\end{figure}}{}
+
+\IfFileExists{../screenshots/02_matrix_no_cache_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/02_matrix_no_cache_user.png}
+\caption{اجرای دو الگوریتم ماتریس بدون cache و یکسان بودن checksum}
+\end{figure}}{}
+
+\IfFileExists{../screenshots/03_matrix_cache_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/03_matrix_cache_user.png}
+\caption{اجرای دو الگوریتم ماتریس با سلسله‌مراتب cache یکسان}
+\end{figure}}{}
+
+\IfFileExists{../screenshots/04_matrix_stats_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/04_matrix_stats_user.png}
+\caption{خلاصه IPC، tick، زمان و نرخ hit آزمایش‌های ماتریس}
+\end{figure}}{}
+
+\IfFileExists{../screenshots/05_cpu_models_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/05_cpu_models_user.png}
+\caption{اجرای واقعی نسخه‌های بازگشتی و تکراری روی دو مدل CPU}
+\end{figure}}{}
+
+\IfFileExists{../screenshots/06_cpu_stats_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/06_cpu_stats_user.png}
+\caption{خلاصه نتایج صحیح سؤال CPU پس از جایگزینی فایل نمونه اصلی}
+\end{figure}}{}
+
+\IfFileExists{../screenshots/07_config_user.png}{
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../screenshots/07_config_user.png}
+\caption{کنترل memory mode، clock domain و شیء حافظه در پیکربندی‌ها}
+\end{figure}}{}
+
+\section{کنترل صحت و محدودیت‌ها}
+
+\begin{itemize}
+  \item همه باینری‌ها را به صورت استاتیک و از نوع \lr{ELF x86-64} ساخته‌ام.
+  \item checksum دو ضرب ماتریس یکسان است؛ در نتیجه بلوک‌بندی نتیجه عددی را
+  تغییر نداده‌ام.
+  \item نسخه بازگشتی را عیناً از \lr{sample.c} آپلودشده نگه داشته‌ام؛ در
+  نسخه بهینه فقط reverse بازگشتی را با حلقه سه‌اشاره‌گری جایگزین کرده‌ام
+  و ساخت لیست را ثابت نگه داشته‌ام.
+  \item برای هر اجرا پوشه مستقلی برای آمار، پیکربندی متنی/JSON و نمودار
+  معماری در نظر گرفته‌ام؛ stdout و stderr کامل را نیز در فایل متناظر پوشه
+  \lr{logs} ذخیره کرده‌ام.
+  \item نتایج من به نسخه gem5، compiler flags، اندازه tile و پیکربندی
+  cache وابسته‌اند. تعمیم به یک پردازنده واقعی نیازمند calibration مدل
+  و workloadهای بزرگ‌تر است.
+\end{itemize}
+
+\section{نتیجه‌گیری}
+
+در این پروژه مشاهده کردم که بهینه‌سازی نرم‌افزار باید با ساختار حافظه و مدل
+پردازنده هماهنگ باشد. بلوک‌بندی، فاصله reuse داده را کوتاه می‌کند و
+working set را به cache نزدیک می‌سازد، اما overhead حلقه‌ها دارد.
+جایگزینی recursion با iteration تعداد دستور و مصرف stack را کم می‌کند،
+ولی وابستگی pointer chasing باقی می‌ماند. همچنین AtomicSimpleCPU و
+DerivO3CPU برای اهداف متفاوت طراحی شده‌اند؛ اولی سرعت شبیه‌سازی و دومی
+تحلیل timing واقع‌گرایانه‌تر را هدف می‌گیرد. از این رو گزارش یک عدد
+\lr{IPC} بدون ذکر مدل، memory mode، cache و تعداد tick از نظر معماری
+کافی نیست.
+
+\appendix
+\section{فرمان‌های دقیق اجرا}
+
+\begin{latin}
+\begin{lstlisting}[style=bashstyle]
+# Build all statically linked x86-64 workloads
+./scripts/compile.sh
+
+# GEM5_ROOT points to a gem5 source/build tree
+export GEM5_ROOT=/path/to/gem5
+./scripts/run_all.sh
+./scripts/summarize_stats.py
+
+# Build the Persian report
+./scripts/build_report.sh
+\end{lstlisting}
+\end{latin}
+
+آرگومان کامل همه هشت اجرا، شامل اندازه cache و CPU model، در فایل
+\metric{scripts/run\_all.sh} قرار دارد. این روش از خطای رونویسی فرمان‌ها
+جلوگیری می‌کند.
+
+\section{کدهای کامل}
+
+\begin{latin}
+\lstinputlisting[style=cstyle,caption={Complete naive matrix multiplication}]{../src/matrix_naive.c}
+\lstinputlisting[style=cstyle,caption={Complete tiled matrix multiplication}]{../src/matrix_tiled.c}
+\lstinputlisting[style=cstyle,caption={Provided recursive sample.c baseline}]{../src/sample.c}
+\lstinputlisting[style=cstyle,caption={Optimized iterative sample implementation}]{../src/sample_opt.c}
+\end{latin}
+
+\section{منابع}
+
+\begin{thebibliography}{9}
+\begin{latin}
+\small
+\setlength{\itemsep}{1pt}
+\bibitem{gem5build}
+gem5 Project,
+\href{https://www.gem5.org/documentation/general_docs/building}
+{Building gem5 and official Docker images}.
+
+\bibitem{gem5simple}
+gem5 Project,
+\href{https://www.gem5.org/documentation/learning_gem5/part1/simple_config}
+{Creating a simple configuration script}.
+
+\bibitem{gem5cache}
+gem5 Project,
+\href{https://www.gem5.org/documentation/learning_gem5/part1/cache_config}
+{Adding cache to a configuration script}.
+
+\bibitem{gem5memory}
+gem5 Project,
+\href{https://www.gem5.org/documentation/general_docs/memory_system/}
+{gem5 memory system documentation}.
+
+\bibitem{gem5simplecpu}
+gem5 Project,
+\href{https://www.gem5.org/documentation/general_docs/cpu_models/SimpleCPU}
+{SimpleCPU models: AtomicSimpleCPU and TimingSimpleCPU}.
+\end{latin}
+\end{thebibliography}
+
+\end{document}
